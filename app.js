@@ -11,7 +11,7 @@ function today(){const n=S.web_count||5;if(S.web_day!==day()){S.web_day=day();S.
 function record(k,ok){const l=ok?Math.min(5,(S['lv_'+k]||0)+1):0,d=day();S['lv_'+k]=l;S['next_'+k]=d+DAYS[l];S['all_'+d]=(S['all_'+d]||0)+1;if(ok)S['ok_'+d]=(S['ok_'+d]||0)+1;save()}
 const btn=(t,f,c='')=>{const i=acts.push(f)-1;return `<button class="${c}" data-a="${i}">${t}</button>`}
 let acts=[],tab='Ana Sayfa',idx=0
-const tabs=['Ana Sayfa','Alıştırma','Kategoriler','Kalıplar','Öğrendiklerim','İstatistik','Ayarlar']
+const tabs=['Ana Sayfa','Alıştırma','Kategoriler','Kalıplar','Fiil sözlüğü','Öğrendiklerim','İstatistik','Ayarlar']
 function show(title,html){$('main').innerHTML=`<h1>${title}</h1>`+html}
 function go(t){tab=t;acts=[];$('nav').innerHTML='<b>Spenol</b>'+tabs.map(x=>btn(x,()=>go(x),x===t?'on':'')).join('');pages[t]()}
 const card=(k,extra='')=>{const w=by[k];return `<div class="box"><div class="g">${esc(k)}</div><div>${esc(w?w[1]:'')}</div><div class="m">${esc(w?w[2]:'')}</div>${extra}</div>`}
@@ -26,7 +26,7 @@ const pages={
 'Ana Sayfa'(){const t=today();if(!t.length)return show('¡Hola!','<p>Bütün kelimeler gösterildi.</p>');const k=t[idx%t.length],w=by[k]
  show('¡Hola!',`<div class="hero"><div class="big">${esc(k)}</div><div class="m">${esc(w[2])}</div><h2>${esc(w[1])}</h2><p>${esc(w[3])}</p><p class="m">${esc(w[4])}</p><div class="row">${btn(learned().has(k)?'Öğrenildi ✓':'Öğrendim',()=>{const L=learned();L.add(k);S.learned=[...L];delete S['due_'+k];save();go(tab)})}${btn('Sonraki kelime',()=>{idx++;go(tab)},'o')}</div></div><div class="box">Bugünün kelimesi ${idx%t.length+1} / ${t.length}</div><div class="box">${due().length} kelime tekrar bekliyor ${btn('Tekrara başla',()=>quiz(due(),'es'))}</div>`)},
 'Alıştırma'(){const pool=()=>mix([...new Set([...due(),...today(),...learned()])])
- show('Alıştırma',`<div class="grid">${btn('Akıllı tekrar',()=>quiz(due(),'es'))}${btn('İspanyolca → Türkçe',()=>quiz(pool(),'es'),'o')}${btn('Türkçe → İspanyolca',()=>quiz(pool(),'tr'),'o')}${btn('Yazarak cevapla',()=>quiz(pool(),'yaz'),'o')}</div>`)},
+ show('Alıştırma',`<div class="grid">${btn('Akıllı tekrar',()=>quiz(due(),'es'))}${btn('İspanyolca → Türkçe',()=>quiz(pool(),'es'),'o')}${btn('Türkçe → İspanyolca',()=>quiz(pool(),'tr'),'o')}${btn('Yazarak cevapla',()=>quiz(pool(),'yaz'),'o')}${btn('Eşleştirme oyunu',match,'o')}</div>`)},
 'Kategoriler'(){show('Kategoriler',`<div class="grid">${DATA.c.map(([n,l])=>btn(esc(n),()=>show(esc(n),btn('Bu kelimelerle test yap',()=>quiz(mix(l),'es'))+`<div class="grid">${l.filter(k=>by[k]).map(k=>card(k)).join('')}</div>`),'o')).join('')}</div>`)},
 'Kalıplar'(){show('Kalıplar',DATA.p.map(([n,l])=>`<h2>${esc(n)}</h2>`+l.map(([a,b])=>`<div class="box"><div class="g">${esc(a)}</div>${esc(b)}</div>`).join('')).join(''))},
 'Öğrendiklerim'(){const l=[...learned()];show(`Öğrendiklerim (${l.length})`,btn('Bu kelimelerle test yap',()=>quiz(mix(l),'es'))+`<div class="grid">${l.map(k=>card(k)).join('')}</div>`)},
@@ -35,5 +35,5 @@ const pages={
  show('Ayarlar',`<div class="box">Günlük kelime: ${btn('−',()=>set(n-1),'o')} <b>${n}</b> ${btn('+',()=>set(n+1),'o')}</div><div class="box">${btn('İlerlemeyi yedekle',()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download='spenol-yedek.json';a.click()})} ${btn('Yedekten geri yükle',()=>$('#f').click(),'o')}<input type="file" id="f" hidden></div>`)
  $('#f').onchange=async e=>{try{const j=JSON.parse(await e.target.files[0].text());if(!j.learned&&!Object.keys(j).some(k=>k.startsWith('shown')))throw 0;S=j;save();alert('Geri yüklendi');go(tab)}catch(x){alert('Bu dosya okunamadı')}}}}
 document.onclick=e=>{const b=e.target.closest('[data-a]');if(b)acts[b.dataset.a](b)}
-go(tab);navigator.storage?.persist?.()
+window.onload=()=>go(tab);navigator.storage?.persist?.()
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js')
