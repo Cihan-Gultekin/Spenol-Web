@@ -1,6 +1,6 @@
 const $=s=>document.querySelector(s),DAYS=[0,1,3,7,14,30],W=DATA.w,by=Object.fromEntries(W.map(w=>[w[0],w]))
 let S={};try{S=JSON.parse(localStorage.spenol||'{}')}catch(e){}
-const save=()=>{try{localStorage.spenol=JSON.stringify(S)}catch(e){alert('İlerleme kaydedilemedi')}}
+const save=()=>{try{localStorage.spenol=JSON.stringify(S)}catch(e){alert('İlerleme kaydedilemedi')}clearTimeout(save.t);save.t=setTimeout(()=>sync(),5000)}
 const day=(d=new Date)=>Math.floor((d-d.getTimezoneOffset()*6e4)/864e5)
 const esc=s=>String(s).replace(/[&<>"]/g,c=>`&#${c.charCodeAt()};`)
 const learned=()=>new Set(S.learned||[])
@@ -32,8 +32,9 @@ const pages={
 'Öğrendiklerim'(){const l=[...learned()];show(`Öğrendiklerim (${l.length})`,btn('Bu kelimelerle test yap',()=>quiz(mix(l),'es'))+`<div class="grid">${l.map(k=>card(k)).join('')}</div>`)},
 'İstatistik'(){let r='';for(let i=6;i>=0;i--){const d=day()-i;r+=`<div class="box">${new Date(d*864e5).toLocaleDateString('tr-TR',{weekday:'long',timeZone:'UTC'})}: ${S['ok_'+d]||0} doğru / ${S['all_'+d]||0} cevap</div>`}show('İstatistik',`<div class="box g">${learned().size} öğrenilen kelime</div>`+r)},
 'Ayarlar'(){const n=S.web_count||5,set=v=>{S.web_count=Math.max(1,Math.min(20,v));save();go(tab)}
- show('Ayarlar',`<div class="box">Günlük kelime: ${btn('−',()=>set(n-1),'o')} <b>${n}</b> ${btn('+',()=>set(n+1),'o')}</div><div class="box">${btn('İlerlemeyi yedekle',()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download='spenol-yedek.json';a.click()})} ${btn('Yedekten geri yükle',()=>$('#f').click(),'o')}<input type="file" id="f" hidden></div>`)
- $('#f').onchange=async e=>{try{const j=JSON.parse(await e.target.files[0].text());if(!j.learned&&!Object.keys(j).some(k=>k.startsWith('shown')))throw 0;S=j;save();alert('Geri yüklendi');go(tab)}catch(x){alert('Bu dosya okunamadı')}}}}
+ const a=read('spenolAuth')
+ show('Ayarlar',`<div class="box">${a?`<p>${esc(a.email)}<br><span class="m">${esc(syncNote)}</span></p>${btn('Şimdi eşitle',async()=>{await sync();go(tab)})} ${btn('Çıkış yap',()=>{delete localStorage.spenolAuth;delete localStorage.spenolBase;go(tab)},'o')}`:`<p class="g">Senkronizasyon</p><input id="em" type="email" placeholder="E-posta" autocapitalize="off"> <input id="pw" type="password" placeholder="Şifre"> ${btn('Giriş yap',async()=>{try{await login($('#em').value.trim(),$('#pw').value)}catch(e){return alert('Giriş yapılamadı: '+e.message)}await sync();go(tab)})}`}</div><div class="box">Günlük kelime: ${btn('−',()=>set(n-1),'o')} <b>${n}</b> ${btn('+',()=>set(n+1),'o')}</div><div class="box">${btn('İlerlemeyi yedekle',()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download='spenol-yedek.json';a.click()})} ${btn('Yedekten geri yükle',()=>$('#f').click(),'o')}<input type="file" id="f" hidden></div>`)
+ $('#f').onchange=async e=>{try{const j=JSON.parse(await e.target.files[0].text());if(!j.learned&&!Object.keys(j).some(k=>k.startsWith('shown')))throw 0;S=j;delete localStorage.spenolBase;save();alert('Geri yüklendi');go(tab)}catch(x){alert('Bu dosya okunamadı')}}}}
 document.onclick=e=>{const b=e.target.closest('[data-a]');if(b)acts[b.dataset.a](b)}
-window.onload=()=>go(tab);navigator.storage?.persist?.()
+window.onload=()=>{go(tab);sync().then(()=>tab==='Ana Sayfa'&&go(tab))};window.ononline=()=>sync();document.onvisibilitychange=()=>sync();navigator.storage?.persist?.()
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js')
