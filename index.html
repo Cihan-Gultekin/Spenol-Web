@@ -26,4 +26,13 @@ aside{display:flex;flex-direction:column;gap:20px}aside .box{flex:1}.num{font-si
 @media(max-width:900px){.home{grid-template-columns:1fr}.cats{grid-template-columns:1fr 1fr}nav{width:200px}}
 @media(max-width:700px){nav{width:auto}}
 .opts button.ok{background:#A6E3A1;border-color:#A6E3A1;color:#11111B}button.no,.opts button.no{background:#F38BA8;border-color:#F38BA8;color:#11111B}button.wide{width:100%;min-height:60px;font-size:20px}
-</style></head><body><nav></nav><main></main><script src="data.js"></script><script src="sync.js"></script><script src="app.js"></script><script src="verbs.js"></script></body></html>
+table{width:100%;border-collapse:collapse;margin-top:8px}td{padding:8px 4px;border-bottom:1px solid #313244}td.g{font-size:18px}
+body{flex-direction:column;padding-top:env(safe-area-inset-top)}
+header{display:flex;align-items:center;gap:14px;padding:14px 28px 0;font-size:30px}header svg{flex:none}
+main{min-height:0;padding:18px 28px}
+nav{width:auto;flex-direction:row;background:#1E1E2E;margin:0 20px calc(12px + env(safe-area-inset-bottom));padding:8px;border-radius:22px;flex:none}nav button{flex:1;text-align:center}
+.menu{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}.menu button{background:#1E1E2E;color:#fff;min-height:64px}
+.tag{display:inline-block;border-radius:20px;padding:4px 12px;font-size:14px;font-weight:700;border:2px solid #A6E3A1;color:#A6E3A1}.tag.done{background:#A6E3A1;color:#11111B}
+@media(max-width:900px){nav{width:auto}.menu{grid-template-columns:1fr 1fr}}
+main>button.o{align-self:flex-start}
+</style></head><body><header><svg width="44" height="44" viewBox="0 0 96 96"><rect width="96" height="96" rx="24" fill="#A6E3A1"/><path d="M33 73V42M33 52C37 40 63 38 63 54V73" fill="none" stroke="#11111B" stroke-width="9" stroke-linecap="round"/><path d="M34 27C40 17 47 29 52 28C57 29 60 26 62 23" fill="none" stroke="#11111B" stroke-width="6" stroke-linecap="round"/></svg><b>Spenol</b></header><main></main><nav></nav><script src="data.js"></script><script src="sync.js"></script><script src="app.js"></script><script src="verbs.js"></script></body></html>

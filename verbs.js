@@ -11,10 +11,13 @@ function forms(v,t){const V=DATA.v,has=(o)=>Object.hasOwn(o,v),st=v.slice(0,-2),
 const isVerb=w=>{const m=w[1].split(/[,(]/)[0].trim();return !w[0].includes(' ')&&/(ar|er|ir|ír)$/.test(w[0])&&/(mek|mak)$/.test(m)}
 const plain=s=>s.toLocaleLowerCase('tr').normalize('NFD').replace(/\p{M}/gu,'').replace(/ı/g,'i')
 function conjugate(k,t=0){acts=acts.slice(0,tabs.length);const f=forms(k,t),who=['yo','tú','él / ella / usted','nosotros','ellos / ustedes']
- show(esc(k),`<div class="g">${esc(by[k][1])}</div><div class="row">${['Şimdiki','Geçmiş','Gelecek'].map((n,i)=>btn(n,()=>conjugate(k,i),i===t?'':'o')).join('')}</div><div class="grid">${f.map((x,i)=>`<div class="box"><div class="m">${who[i]}</div><div class="g">${esc(x)}</div></div>`).join('')}</div>`+btn('‹ Geri',()=>go('Fiil sözlüğü'),'o'))}
+ show(esc(k),`<div class="g">${esc(by[k][1])}</div><div class="row">${['Şimdiki','Geçmiş','Gelecek'].map((n,i)=>btn(n,()=>conjugate(k,i),i===t?'':'o')).join('')}</div><div class="grid">${f.map((x,i)=>`<div class="box"><div class="m">${who[i]}</div><div class="g">${esc(x)}</div></div>`).join('')}</div>`,()=>go(tab))}
+let vf=0
 pages['Fiil sözlüğü']=()=>{const all=W.filter(isVerb).sort((a,b)=>a[0].localeCompare(b[0],'es'))
- show('Fiil sözlüğü','<input id="q" placeholder="İspanyolca veya Türkçe ara" autocapitalize="off" autocorrect="off"><div id="r" class="grid"></div>')
- const fill=()=>{acts=acts.slice(0,tabs.length);const q=plain($('#q').value.trim()),f=all.filter(w=>plain(w[0]).includes(q)||plain(w[1]).includes(q))
+ const F=['Hepsi','-ar','-er','-ir','Düzensiz','Öğrendiklerim']
+ show('Fiil sözlüğü',`<div class="row" id="fl" style="justify-content:flex-start"></div>`+'<input id="q" placeholder="İspanyolca veya Türkçe ara" autocapitalize="off" autocorrect="off"><div id="r" class="grid"></div>')
+ const fill=()=>{acts=acts.slice(0,tabs.length);const q=plain($('#q').value.trim()),L=learned(),ok=k=>!vf?true:vf<4?plain(k).endsWith(F[vf].slice(1)):vf===4?Object.hasOwn(DATA.v.IRREGULAR,k)||Object.hasOwn(DATA.v.PAST,k)||Object.hasOwn(DATA.v.PAST_STEM,k)||Object.hasOwn(DATA.v.FUTURE_STEM,k):L.has(k),f=all.filter(w=>ok(w[0])&&(plain(w[0]).includes(q)||plain(w[1]).includes(q)))
+  $('#fl').innerHTML=F.map((n,x)=>btn(n,()=>{vf=x;fill()},x===vf?'':'o')).join('')
   $('#r').innerHTML=f.slice(0,60).map(w=>btn(`${esc(w[0])}<br><small>${esc(w[1])}</small>`,()=>conjugate(w[0]),'o')).join('')+(f.length>60?`<p class="m">${f.length} fiil, daraltmak için yaz</p>`:'')}
  $('#q').oninput=fill;fill()}
 function match(){acts=acts.slice(0,tabs.length);const pool=[...new Set([...due(),...today(),...learned()])].filter(k=>by[k]),seen=new Set(),ws=[]
